@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Скачать SO2</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: Arial, sans-serif;
+    background: #1a1a2e;
+    color: #eee;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+  }
+  h1 { color: #7fd7ff; margin: 15px 0; }
+  button {
+    background: #7fd7ff;
+    color: #1a1a2e;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 24px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  button:hover { background: #aee6ff; }
+  #adminBtn {
+    position: fixed;
+    top: 15px;
+    right: 15px;
+    background: #2e2e4a;
+    color: #aee6ff;
+    font-size: 13px;
+    padding: 9px 14px;
+  }
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.7);
+    z-index: 10;
+    justify-content: center;
+    align-items: center;
+  }
+  .window {
+    background: #16213e;
+    border: 2px solid #7fd7ff;
+    border-radius: 12px;
+    padding: 25px;
+    width: 90%;
+    max-width: 560px;
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+  .window h2 { color: #aee6ff; margin-bottom: 15px; }
+  .verItem {
+    background: #1f2b4d;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+  }
+  .verItem span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .del { background: #ff6b6b; padding: 7px 12px; font-size: 13px; }
+  .del:hover { background: #ff9b9b; }
+  #drop {
+    border: 2px dashed #7fd7ff;
+    border-radius: 10px;
+    padding: 25px;
+    text-align: center;
+    color: #aee6ff;
+    cursor: pointer;
+    margin-bottom: 15px;
+  }
+  #drop.hover { background: #1f2b4d; }
+  #pwStatus { color: #ff6b6b; font-size: 14px; min-height: 18px; margin-top: 10px; }
+  #saveStatus { color: #9f9; font-size: 14px; min-height: 18px; margin: 8px 0; }
+  .verItem.drag { opacity: .4; }
+  .hint { font-size: 13px; color: #8899bb; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+  <h1>🎮 SO2 — версии</h1>
+  <button onclick="openDownload()">⬇ Скачать игру</button>
+
+  <button id="adminBtn" onclick="askKeyFile()">⚙ Внести изменения</button>
+
+  <!-- Окно скачивания -->
+  <div class="overlay" id="dlModal" onclick="if(event.target===this)closeModal('dlModal')">
+    <div class="window">
+      <h2>Выбери версию</h2>
+      <div id="userList"></div>
+      <button onclick="closeModal('dlModal')">Закрыть</button>
+    </div>
+  </div>
+
+  <!-- Окно входа через TXT-файл -->
+  <div class="overlay" id="pwModal" onclick="if(event.target===this)closeModal('pwModal')">
+    <div class="window">
+      <h2>Выберите файл с паролем</h2>
+      <p class="hint">Загрузите TXT-файл, внутри которого написано <b>_SO2_</b>.<br>Вход не запоминается — после обновления страницы файл нужно выбрать заново.</p>
+      <div class="drop" id="keyDrop" style="border:2px dashed #7fd7ff;border-radius:10px;padding:20px;text-align:center;color:#aee6ff;cursor:pointer;">
+        Нажмите здесь или перетащите TXT-файл
+      </div>
+      <input type="file" id="keyPicker" accept=".txt,text/plain" hidden>
+      <div id="pwStatus"></div>
+      <button class="del" onclick="closeModal('pwModal')">Отмена</button>
+    </div>
+  </div>
+
+  <!-- Менеджер версий -->
+  <div class="overlay" id="adminPanel">
+    <div class="window">
+      <h2>⚙ Менеджер версий</h2>
+      <div id="drop">Перетащи файлы версии сюда<br>или нажми, чтобы выбрать</div>
+      <input type="file" id="picker" hidden>
+      <div id="adminList"></div>
+      <div id="saveStatus"></div>
+      <button onclick="saveOrder()">💾 Сохранить</button>
+      <button class="del" onclick="exitAdmin()">Выйти</button>
+    </div>
+  </div>
+
+<script>
+// ===== ПАРОЛЬ: в TXT-файле должно быть написано _SO2_ =====
+const KEY_TEXT = '_SO2_';
+
+let db, versions = [];
+let dragIdx = null;
+let isAdmin = false; // живёт только в памяти — после перезагрузки сбрасывается
+
+const req = indexedDB.open('gameDB', 1);
+req.onupgradeneeded = e => {
+  e.target.result.createObjectStore('versions', { keyPath: 'id', autoIncrement: true });
+};
+req.onsuccess = e => { db = e.target.result; load(); };
+
+function load() {
+  const tx = db.transaction('versions').objectStore('versions').getAll();
+  tx.onsuccess = () => {
+    versions = tx.result.sort((a, b) => a.order - b.order);
+    renderUser();
+    if (isAdmin) renderAdmin();
+  };
+}
+
+function fmt(s) {
+  if (s > 1073741824) return (s / 1073741824).toFixed(2) + ' ГБ';
+  if (s > 1048576) return (s / 1048576).toFixed(1) + ' МБ';
+  return Math.max(1, Math.round(s / 1024)) + ' КБ';
+}
+
+function downloadBtn(f) {
+  const b = document.createElement('button');
+  b.textContent = '⬇ Скачать';
+  b.onclick = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(f.data);
+    a.download = f.name;
+    a.click();
+  };
+  return b;
+}
+
+// ---------- Вид пользователя ----------
+function renderUser() {
+  const box = document.getElementById('userList');
+  box.innerHTML = '';
+  if (!versions.length) {
+    box.innerHTML = '<p style="color:#aee6ff">Пока нет ни одной версии.</p>';
+    return;
+  }
+  versions.forEach(f => {
+    const d = document.createElement('div');
+    d.className = 'verItem';
+    d.innerHTML = '<span>📦 ' + f.name + ' — ' + fmt(f.size) + '</span>';
+    d.appendChild(downloadBtn(f));
+    box.appendChild(d);
+  });
+}
+
+function openDownload() { renderUser(); show('dlModal'); }
+
+// ---------- Вход через TXT-файл ----------
+function askKeyFile() {
+  document.getElementById('pwStatus').textContent = '';
+  show('pwModal');
+}
+
+const keyDrop = document.getElementById('keyDrop');
+keyDrop.onclick = () => document.getElementById('keyPicker').click();
+document.getElementById('keyPicker').onchange = e => checkKeyFile(e.target.files);
+keyDrop.ondragover = e => { e.preventDefault(); keyDrop.classList.add('hover'); };
+keyDrop.ondragleave = () => keyDrop.classList.remove('hover');
+keyDrop.ondrop = e => {
+  e.preventDefault(); keyDrop.classList.remove('hover');
+  checkKeyFile(e.dataTransfer.files);
+};
+
+function checkKeyFile(fileList) {
+  const file = fileList[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const content = String(reader.result).trim();
+    if (content.includes(KEY_TEXT)) {
+      isAdmin = true;               // запоминается только до перезагрузки
+      document.getElementById('keyPicker').value = '';
+      closeModal('pwModal');
+      show('adminPanel');
+      renderAdmin();
+    } else {
+      document.getElementById('pwStatus').textContent =
+        'Ошибка: в этом файле нет правильного пароля. Файл не принят.';
+    }
+  };
+  reader.readAsText(file);
+}
+
+function exitAdmin() {
+  isAdmin = false;
+  closeModal('adminPanel');
+}
+
+// ---------- Менеджер ----------
+function renderAdmin() {
+  const box = document.getElementById('adminList');
+  box.innerHTML = '';
+  versions.forEach((f, i) => {
+    const d = document.createElement('div');
+    d.className = 'verItem';
+    d.draggable = true;
+    d.innerHTML = '<span>📦 ' + f.name + ' — ' + fmt(f.size) + '</span>';
+    d.ondragstart = () => { dragIdx = i; d.classList.add('drag'); };
+    d.ondragend = () => d.classList.remove('drag');
+    d.ondragover = e => e.preventDefault();
+    d.ondrop = e => {
+      e.preventDefault();
+      if (dragIdx === null || dragIdx === i) return;
+      const [moved] = versions.splice(dragIdx, 1);
+      versions.splice(i, 0, moved);
+      dragIdx = null;
+      renderAdmin();
+      document.getElementById('saveStatus').textContent = 'Порядок изменён — не забудь сохранить!';
+    };
+    const del = document.createElement('button');
+    del.className = 'del';
+    del.textContent = '🗑';
+    del.onclick = () => {
+      const t = db.transaction('versions', 'readwrite');
+      t.objectStore('versions').delete(f.id);
+      t.oncomplete = () => { versions = versions.filter(v => v.id !== f.id); renderAdmin(); renderUser(); };
+    };
+    d.appendChild(del);
+    box.appendChild(d);
+  });
+}
+
+function saveOrder() {
+  const t = db.transaction('versions', 'readwrite');
+  const st = t.objectStore('versions');
+  versions.forEach((f, i) => { f.order = i; st.put(f); });
+  t.oncomplete = () => {
+    document.getElementById('saveStatus').textContent = '✓ Сохранено!';
+    renderUser();
+    setTimeout(() => document.getElementById('saveStatus').textContent = '', 2000);
+  };
+}
+
+// ---------- Загрузка файлов версий ----------
+const drop = document.getElementById('drop');
+drop.onclick = () => document.getElementById('picker').click();
+document.getElementById('picker').onchange = e => addFiles(e.target.files);
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('hover'); };
+drop.ondragleave = () => drop.classList.remove('hover');
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove('hover'); addFiles(e.dataTransfer.files); };
+
+function addFiles(list) {
+  const files = [...list];
+  const t = db.transaction('versions', 'readwrite');
+  const st = t.objectStore('versions');
+  files.forEach(f => st.add({ name: f.name, size: f.size, data: f, order: versions.length }));
+  t.oncomplete = () => { load(); document.getElementById('picker').value = ''; };
+}
+
+// ---------- Утилиты ----------
+function show(id) { document.getElementById(id).style.display = 'flex'; }
+function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+</script>
+</body>
+</html>
