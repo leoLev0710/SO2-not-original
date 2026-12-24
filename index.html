@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<title>Скачать SO2</title>
+<title>Музыка и версии SO2</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
@@ -16,6 +16,15 @@
     padding: 20px;
   }
   h1 { color: #7fd7ff; margin: 15px 0; }
+  .wrap {
+    width: 100%;
+    max-width: 1100px;
+    display: flex;
+    margin-top: 10px;
+  }
+  .col { flex: 1; padding: 25px; }
+  .col.left { border-right: 2px solid #7fd7ff; } /* линия по центру */
+  h2 { color: #aee6ff; margin-bottom: 15px; }
   button {
     background: #7fd7ff;
     color: #1a1a2e;
@@ -25,8 +34,11 @@
     font-size: 16px;
     font-weight: bold;
     cursor: pointer;
+    margin: 8px 8px 0 0;
   }
   button:hover { background: #aee6ff; }
+  .del { background: #ff6b6b; padding: 7px 12px; font-size: 13px; }
+  .del:hover { background: #ff9b9b; }
   #adminBtn {
     position: fixed;
     top: 15px;
@@ -51,12 +63,12 @@
     border-radius: 12px;
     padding: 25px;
     width: 90%;
-    max-width: 560px;
+    max-width: 720px;
     max-height: 85vh;
     overflow-y: auto;
   }
-  .window h2 { color: #aee6ff; margin-bottom: 15px; }
-  .verItem {
+  .window h2 { margin-bottom: 15px; }
+  .item {
     background: #1f2b4d;
     border-radius: 8px;
     padding: 10px 14px;
@@ -67,88 +79,148 @@
     gap: 10px;
     font-size: 14px;
   }
-  .verItem span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .del { background: #ff6b6b; padding: 7px 12px; font-size: 13px; }
-  .del:hover { background: #ff9b9b; }
-  #drop {
+  .item span.name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .st { color: #9f9; font-size: 13px; white-space: nowrap; }
+  .drop {
     border: 2px dashed #7fd7ff;
     border-radius: 10px;
-    padding: 25px;
+    padding: 22px;
     text-align: center;
     color: #aee6ff;
     cursor: pointer;
-    margin-bottom: 15px;
   }
-  #drop.hover { background: #1f2b4d; }
-  #pwStatus { color: #ff6b6b; font-size: 14px; min-height: 18px; margin-top: 10px; }
-  #saveStatus { color: #9f9; font-size: 14px; min-height: 18px; margin: 8px 0; }
-  .verItem.drag { opacity: .4; }
-  .hint { font-size: 13px; color: #8899bb; margin-bottom: 12px; }
+  .drop.hover { background: #1f2b4d; }
+  .twoZones { display: flex; gap: 15px; }
+  .twoZones > div { flex: 1; }
+  .status { min-height: 20px; font-size: 14px; margin-top: 10px; }
+  #pwStatus { color: #ff6b6b; }
+  #log { color: #9f9; }
+  .hint { font-size: 13px; color: #8899bb; margin-top: 5px; }
+  label { display: block; color: #aee6ff; margin: 12px 0 5px; font-size: 14px; }
+  input {
+    width: 100%;
+    background: #1f2b4d;
+    border: 2px solid #7fd7ff;
+    color: #eee;
+    border-radius: 8px;
+    padding: 11px;
+    font-size: 14px;
+    outline: none;
+  }
+  .admSection { border-top: 1px solid #2e3a5c; margin-top: 20px; padding-top: 15px; }
 </style>
 </head>
 <body>
-  <h1>🎮 SO2 — версии</h1>
-  <button onclick="openDownload()">⬇ Скачать игру</button>
+  <h1>🎵 Музыка и версии SO2</h1>
 
-  <button id="adminBtn" onclick="askKeyFile()">⚙ Внести изменения</button>
-
-  <!-- Окно скачивания -->
-  <div class="overlay" id="dlModal" onclick="if(event.target===this)closeModal('dlModal')">
-    <div class="window">
-      <h2>Выбери версию</h2>
-      <div id="userList"></div>
-      <button onclick="closeModal('dlModal')">Закрыть</button>
+  <div class="wrap">
+    <div class="col left">
+      <h2>🎵 Музыка</h2>
+      <button onclick="openMusic()">⬇ Скачать музыку</button>
+    </div>
+    <div class="col right">
+      <h2>📦 Версии</h2>
+      <button onclick="openVersions()">⬇ Скачать игру</button>
     </div>
   </div>
 
-  <!-- Окно входа через TXT-файл -->
+  <button id="adminBtn" onclick="askKeyFile()">⚙ Внести изменения</button>
+
+  <!-- Окно музыки -->
+  <div class="overlay" id="musicModal" onclick="if(event.target===this)closeModal('musicModal')">
+    <div class="window">
+      <h2>Список треков</h2>
+      <div id="musicList"></div>
+      <button onclick="downloadAll('tracks')">⬇ Скачать всё</button>
+      <button onclick="closeModal('musicModal')">Закрыть</button>
+      <div class="status" id="musicLog"></div>
+    </div>
+  </div>
+
+  <!-- Окно версий -->
+  <div class="overlay" id="verModal" onclick="if(event.target===this)closeModal('verModal')">
+    <div class="window">
+      <h2>Выбери версию</h2>
+      <div id="verList"></div>
+      <button onclick="downloadAll('versions')">⬇ Скачать всё</button>
+      <button onclick="closeModal('verModal')">Закрыть</button>
+      <div class="status" id="verLog"></div>
+    </div>
+  </div>
+
+  <!-- Окно пароля -->
   <div class="overlay" id="pwModal" onclick="if(event.target===this)closeModal('pwModal')">
     <div class="window">
       <h2>Выберите файл с паролем</h2>
-      <p class="hint">Загрузите TXT-файл, внутри которого написано <b>_SO2_</b>.<br>Вход не запоминается — после обновления страницы файл нужно выбрать заново.</p>
-      <div class="drop" id="keyDrop" style="border:2px dashed #7fd7ff;border-radius:10px;padding:20px;text-align:center;color:#aee6ff;cursor:pointer;">
-        Нажмите здесь или перетащите TXT-файл
-      </div>
+      <p class="hint">Загрузите TXT, внутри которого написано <b>SO2</b>.<br>
+      Режим администратора одноразовый: после перезагрузки страницы файл нужен заново.</p>
+      <div class="drop" id="keyDrop">Нажмите здесь или перетащите TXT-файл</div>
       <input type="file" id="keyPicker" accept=".txt,text/plain" hidden>
-      <div id="pwStatus"></div>
+      <div class="status" id="pwStatus"></div>
       <button class="del" onclick="closeModal('pwModal')">Отмена</button>
     </div>
   </div>
 
-  <!-- Менеджер версий -->
+  <!-- Админ-панель -->
   <div class="overlay" id="adminPanel">
     <div class="window">
-      <h2>⚙ Менеджер версий</h2>
-      <div id="drop">Перетащи файлы версии сюда<br>или нажми, чтобы выбрать</div>
-      <input type="file" id="picker" hidden>
-      <div id="adminList"></div>
-      <div id="saveStatus"></div>
-      <button onclick="saveOrder()">💾 Сохранить</button>
-      <button class="del" onclick="exitAdmin()">Выйти</button>
+      <h2>⚙ Режим администратора</h2>
+      <div class="twoZones">
+        <div>
+          <label>🎵 Добавить музыку</label>
+          <div class="drop" id="musicDrop">Перетащи треки сюда<br>или нажми, чтобы выбрать</div>
+          <input type="file" id="musicPicker" accept="audio/*" multiple hidden>
+          <div id="admMusicList"></div>
+        </div>
+        <div>
+          <label>📦 Добавить новые версии</label>
+          <div class="drop" id="verDrop">Перетащи файлы версий сюда<br>или нажми, чтобы выбрать</div>
+          <input type="file" id="verPicker" multiple hidden>
+          <div id="admVerList"></div>
+        </div>
+      </div>
+      <div class="status" id="saveStatus"></div>
+      <button onclick="saveAll()">💾 Сохранить</button>
+      <button class="del" onclick="location.reload()">Выйти</button>
+
+      <!-- Обновление сайта на GitHub (как было в твоём коде) -->
+      <div class="admSection">
+        <h2>🚀 Обновление сайта на GitHub</h2>
+        <label>Имя аккаунта GitHub</label>
+        <input id="owner" placeholder="например, ivan">
+        <label>Имя репозитория</label>
+        <input id="repo" placeholder="например, my-site">
+        <label>Токен GitHub (вводится каждый раз)</label>
+        <input id="token" type="password" placeholder="ghp_...">
+        <label class="hint"><input type="checkbox" id="remember"> запомнить токен в этом браузере</label>
+        <div class="drop" id="ghDrop">Перетащи сюда новый HTML-файл сайта<br>или нажми, чтобы выбрать</div>
+        <input type="file" id="ghPicker" accept=".html,.htm,.txt" hidden>
+        <div class="status" id="log"></div>
+      </div>
     </div>
   </div>
 
 <script>
-// ===== ПАРОЛЬ: в TXT-файле должно быть написано _SO2_ =====
-const KEY_TEXT = '_SO2_';
+// ===== ПАРОЛЬ: в TXT-файле должно быть написано SO2 =====
+const KEY_TEXT = 'SO2';
 
-let db, versions = [];
-let dragIdx = null;
+let db;
 let isAdmin = false; // живёт только в памяти — после перезагрузки сбрасывается
+let pendingMusic = [];   // выбранные треки, ждут «Сохранить»
+let pendingVersions = [];// выбранные версии, ждут «Сохранить»
+let dragIdx = null;
 
-const req = indexedDB.open('gameDB', 1);
+const req = indexedDB.open('so2DB', 1);
 req.onupgradeneeded = e => {
-  e.target.result.createObjectStore('versions', { keyPath: 'id', autoIncrement: true });
+  const d = e.target.result;
+  d.createObjectStore('tracks', { keyPath: 'id', autoIncrement: true });
+  d.createObjectStore('versions', { keyPath: 'id', autoIncrement: true });
 };
-req.onsuccess = e => { db = e.target.result; load(); };
+req.onsuccess = e => { db = e.target.result; };
 
-function load() {
-  const tx = db.transaction('versions').objectStore('versions').getAll();
-  tx.onsuccess = () => {
-    versions = tx.result.sort((a, b) => a.order - b.order);
-    renderUser();
-    if (isAdmin) renderAdmin();
-  };
+function getAll(store, cb) {
+  const tx = db.transaction(store).objectStore(store).getAll();
+  tx.onsuccess = () => cb(tx.result);
 }
 
 function fmt(s) {
@@ -157,38 +229,94 @@ function fmt(s) {
   return Math.max(1, Math.round(s / 1024)) + ' КБ';
 }
 
-function downloadBtn(f) {
-  const b = document.createElement('button');
-  b.textContent = '⬇ Скачать';
-  b.onclick = () => {
+// ---------- Скачивание ----------
+function saveOne(f, statusId) {
+  return new Promise(resolve => {
+    const el = document.getElementById(statusId);
+    if (el) el.textContent = 'скачивается...';
     const a = document.createElement('a');
     a.href = URL.createObjectURL(f.data);
     a.download = f.name;
+    document.body.appendChild(a);
     a.click();
-  };
-  return b;
-}
-
-// ---------- Вид пользователя ----------
-function renderUser() {
-  const box = document.getElementById('userList');
-  box.innerHTML = '';
-  if (!versions.length) {
-    box.innerHTML = '<p style="color:#aee6ff">Пока нет ни одной версии.</p>';
-    return;
-  }
-  versions.forEach(f => {
-    const d = document.createElement('div');
-    d.className = 'verItem';
-    d.innerHTML = '<span>📦 ' + f.name + ' — ' + fmt(f.size) + '</span>';
-    d.appendChild(downloadBtn(f));
-    box.appendChild(d);
+    a.remove();
+    setTimeout(() => {
+      if (el) el.textContent = '✓ скачано';
+      resolve();
+    }, 800); // пауза, чтобы браузер успел начать скачивание
   });
 }
 
-function openDownload() { renderUser(); show('dlModal'); }
+async function downloadAll(storeName) {
+  const log = storeName === 'tracks' ? document.getElementById('musicLog') : document.getElementById('verLog');
+  const box = storeName === 'tracks' ? document.getElementById('musicList') : document.getElementById('verList');
+  getAll(storeName, files => {
+    if (!files.length) {
+      log.style.color = '#ff6b6b';
+      log.textContent = 'Сначала загрузи файлы в режиме администратора.';
+      return;
+    }
+    log.style.color = '#aee6ff';
+    log.textContent = 'Скачиваю все файлы по очереди...';
+    (async () => {
+      for (let i = 0; i < files.length; i++) {
+        await saveOne(files[i], storeName + 'St' + i);
+      }
+      log.style.color = '#9f9';
+      log.textContent = '✓ Готово! Все файлы скачаны.';
+    })();
+  });
+}
 
-// ---------- Вход через TXT-файл ----------
+// ---------- Окна ----------
+function renderMusic() {
+  const box = document.getElementById('musicList');
+  box.innerHTML = '';
+  getAll('tracks', files => {
+    if (!files.length) { box.innerHTML = '<p class="hint">Пока нет ни одного трека.</p>'; return; }
+    files.forEach((f, i) => {
+      const d = document.createElement('div');
+      d.className = 'item';
+      d.innerHTML = '<span class="name">🎵 ' + f.name + ' — ' + fmt(f.size) + '</span>';
+      const st = document.createElement('span');
+      st.className = 'st';
+      st.id = 'tracksSt' + i;
+      d.appendChild(st);
+      const b = document.createElement('button');
+      b.textContent = '⬇ Скачать';
+      b.onclick = () => saveOne(f, 'tracksSt' + i);
+      d.appendChild(b);
+      box.appendChild(d);
+    });
+  });
+}
+
+function renderVersions() {
+  const box = document.getElementById('verList');
+  box.innerHTML = '';
+  getAll('versions', files => {
+    if (!files.length) { box.innerHTML = '<p class="hint">Пока нет ни одной версии.</p>'; return; }
+    files.forEach((f, i) => {
+      const d = document.createElement('div');
+      d.className = 'item';
+      d.innerHTML = '<span class="name">📦 ' + f.name + ' — ' + fmt(f.size) + '</span>';
+      const st = document.createElement('span');
+      st.className = 'st';
+      st.id = 'versionsSt' + i;
+      d.appendChild(st);
+      const b = document.createElement('button');
+      b.textContent = '⬇ Скачать';
+      b.onclick = () => saveOne(f, 'versionsSt' + i);
+      d.appendChild(b);
+      box.appendChild(d);
+    });
+  });
+}
+
+function openMusic() { renderMusic(); show('musicModal'); }
+function openVersions() { renderVersions(); show('verModal'); }
+
+// ---------- Вход администратора ----------
 function askKeyFile() {
   document.getElementById('pwStatus').textContent = '';
   show('pwModal');
@@ -196,98 +324,177 @@ function askKeyFile() {
 
 const keyDrop = document.getElementById('keyDrop');
 keyDrop.onclick = () => document.getElementById('keyPicker').click();
-document.getElementById('keyPicker').onchange = e => checkKeyFile(e.target.files);
+document.getElementById('keyPicker').onchange = e => checkKey(e.target.files);
 keyDrop.ondragover = e => { e.preventDefault(); keyDrop.classList.add('hover'); };
 keyDrop.ondragleave = () => keyDrop.classList.remove('hover');
-keyDrop.ondrop = e => {
-  e.preventDefault(); keyDrop.classList.remove('hover');
-  checkKeyFile(e.dataTransfer.files);
-};
+keyDrop.ondrop = e => { e.preventDefault(); keyDrop.classList.remove('hover'); checkKey(e.dataTransfer.files); };
 
-function checkKeyFile(fileList) {
-  const file = fileList[0];
+function checkKey(files) {
+  const file = files[0];
   if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    const content = String(reader.result).trim();
-    if (content.includes(KEY_TEXT)) {
-      isAdmin = true;               // запоминается только до перезагрузки
-      document.getElementById('keyPicker').value = '';
+  const r = new FileReader();
+  r.onload = () => {
+    if (String(r.result).includes(KEY_TEXT)) {
+      isAdmin = true; // одноразовый вход: живёт только до перезагрузки
       closeModal('pwModal');
       show('adminPanel');
-      renderAdmin();
+      renderAdminLists();
     } else {
-      document.getElementById('pwStatus').textContent =
-        'Ошибка: в этом файле нет правильного пароля. Файл не принят.';
+      document.getElementById('pwStatus').textContent = 'Ошибка: в файле нет правильного пароля.';
     }
   };
-  reader.readAsText(file);
+  r.readAsText(file);
 }
 
-function exitAdmin() {
-  isAdmin = false;
-  closeModal('adminPanel');
+// ---------- Админ: две зоны добавления ----------
+function setupDrop(dropId, pickerId, onFiles) {
+  const d = document.getElementById(dropId);
+  d.onclick = () => document.getElementById(pickerId).click();
+  document.getElementById(pickerId).onchange = e => { onFiles(e.target.files); document.getElementById(pickerId).value = ''; };
+  d.ondragover = e => { e.preventDefault(); d.classList.add('hover'); };
+  d.ondragleave = () => d.classList.remove('hover');
+  d.ondrop = e => { e.preventDefault(); d.classList.remove('hover'); onFiles(e.dataTransfer.files); };
 }
 
-// ---------- Менеджер ----------
-function renderAdmin() {
-  const box = document.getElementById('adminList');
-  box.innerHTML = '';
-  versions.forEach((f, i) => {
+setupDrop('musicDrop', 'musicPicker', files => {
+  [...files].forEach(f => pendingMusic.push({ name: f.name, size: f.size, data: f }));
+  document.getElementById('saveStatus').textContent = 'Файлы выбраны — нажми «Сохранить».';
+  renderAdminLists();
+});
+
+setupDrop('verDrop', 'verPicker', files => {
+  [...files].forEach(f => pendingVersions.push({ name: f.name, size: f.size, data: f }));
+  document.getElementById('saveStatus').textContent = 'Файлы выбраны — нажми «Сохранить».';
+  renderAdminLists();
+});
+
+function renderAdminLists() {
+  // существующие треки
+  const mBox = document.getElementById('admMusicList');
+  mBox.innerHTML = '';
+  getAll('tracks', files => files.forEach(f => {
     const d = document.createElement('div');
-    d.className = 'verItem';
-    d.draggable = true;
-    d.innerHTML = '<span>📦 ' + f.name + ' — ' + fmt(f.size) + '</span>';
-    d.ondragstart = () => { dragIdx = i; d.classList.add('drag'); };
-    d.ondragend = () => d.classList.remove('drag');
-    d.ondragover = e => e.preventDefault();
-    d.ondrop = e => {
-      e.preventDefault();
-      if (dragIdx === null || dragIdx === i) return;
-      const [moved] = versions.splice(dragIdx, 1);
-      versions.splice(i, 0, moved);
-      dragIdx = null;
-      renderAdmin();
-      document.getElementById('saveStatus').textContent = 'Порядок изменён — не забудь сохранить!';
+    d.className = 'item';
+    d.innerHTML = '<span class="name">🎵 ' + f.name + '</span>';
+    const del = document.createElement('button');
+    del.className = 'del';
+    del.textContent = '🗑';
+    del.onclick = () => {
+      const t = db.transaction('tracks', 'readwrite');
+      t.objectStore('tracks').delete(f.id);
+      t.oncomplete = renderAdminLists;
     };
+    d.appendChild(del);
+    mBox.appendChild(d);
+  }));
+  pendingMusic.forEach((f, i) => {
+    const d = document.createElement('div');
+    d.className = 'item';
+    d.innerHTML = '<span class="name">🎵 ' + f.name + ' <b style="color:#9f9">(новый)</b></span>';
+    const del = document.createElement('button');
+    del.className = 'del';
+    del.textContent = '🗑';
+    del.onclick = () => { pendingMusic.splice(i, 1); renderAdminLists(); };
+    d.appendChild(del);
+    mBox.appendChild(d);
+  });
+
+  // существующие версии
+  const vBox = document.getElementById('admVerList');
+  vBox.innerHTML = '';
+  getAll('versions', files => files.forEach(f => {
+    const d = document.createElement('div');
+    d.className = 'item';
+    d.innerHTML = '<span class="name">📦 ' + f.name + '</span>';
     const del = document.createElement('button');
     del.className = 'del';
     del.textContent = '🗑';
     del.onclick = () => {
       const t = db.transaction('versions', 'readwrite');
       t.objectStore('versions').delete(f.id);
-      t.oncomplete = () => { versions = versions.filter(v => v.id !== f.id); renderAdmin(); renderUser(); };
+      t.oncomplete = renderAdminLists;
     };
     d.appendChild(del);
-    box.appendChild(d);
+    vBox.appendChild(d);
+  }));
+  pendingVersions.forEach((f, i) => {
+    const d = document.createElement('div');
+    d.className = 'item';
+    d.innerHTML = '<span class="name">📦 ' + f.name + ' <b style="color:#9f9">(новый)</b></span>';
+    const del = document.createElement('button');
+    del.className = 'del';
+    del.textContent = '🗑';
+    del.onclick = () => { pendingVersions.splice(i, 1); renderAdminLists(); };
+    d.appendChild(del);
+    vBox.appendChild(d);
   });
 }
 
-function saveOrder() {
-  const t = db.transaction('versions', 'readwrite');
-  const st = t.objectStore('versions');
-  versions.forEach((f, i) => { f.order = i; st.put(f); });
+function saveAll() {
+  const t = db.transaction(['tracks', 'versions'], 'readwrite');
+  const mStore = t.objectStore('tracks');
+  const vStore = t.objectStore('versions');
+  pendingMusic.forEach(f => mStore.add(f));
+  pendingVersions.forEach(f => vStore.add(f));
   t.oncomplete = () => {
-    document.getElementById('saveStatus').textContent = '✓ Сохранено!';
-    renderUser();
-    setTimeout(() => document.getElementById('saveStatus').textContent = '', 2000);
+    pendingMusic = [];
+    pendingVersions = [];
+    document.getElementById('saveStatus').textContent = '✓ Сохранено! Файлы появились на сайте.';
+    renderAdminLists();
   };
 }
 
-// ---------- Загрузка файлов версий ----------
-const drop = document.getElementById('drop');
-drop.onclick = () => document.getElementById('picker').click();
-document.getElementById('picker').onchange = e => addFiles(e.target.files);
-drop.ondragover = e => { e.preventDefault(); drop.classList.add('hover'); };
-drop.ondragleave = () => drop.classList.remove('hover');
-drop.ondrop = e => { e.preventDefault(); drop.classList.remove('hover'); addFiles(e.dataTransfer.files); };
+// ---------- Обновление сайта на GitHub (как было в твоём коде) ----------
+const ghDrop = document.getElementById('ghDrop');
+ghDrop.onclick = () => document.getElementById('ghPicker').click();
+document.getElementById('ghPicker').onchange = e => { if (e.target.files[0]) updateSite(e.target.files[0]); };
+ghDrop.ondragover = e => { e.preventDefault(); ghDrop.classList.add('hover'); };
+ghDrop.ondragleave = () => ghDrop.classList.remove('hover');
+ghDrop.ondrop = e => { e.preventDefault(); ghDrop.classList.remove('hover'); if (e.dataTransfer.files[0]) updateSite(e.dataTransfer.files[0]); };
 
-function addFiles(list) {
-  const files = [...list];
-  const t = db.transaction('versions', 'readwrite');
-  const st = t.objectStore('versions');
-  files.forEach(f => st.add({ name: f.name, size: f.size, data: f, order: versions.length }));
-  t.oncomplete = () => { load(); document.getElementById('picker').value = ''; };
+async function updateSite(file) {
+  const log = document.getElementById('log');
+  const owner = document.getElementById('owner').value.trim();
+  const repo  = document.getElementById('repo').value.trim();
+  const token = document.getElementById('token').value.trim();
+  const path  = 'index.html';
+
+  if (!owner || !repo || !token) { log.style.color = '#ff6b6b'; log.textContent = 'Заполни аккаунт, репозиторий и токен.'; return; }
+  localStorage.setItem('gh_owner', owner);
+  localStorage.setItem('gh_repo', repo);
+  if (document.getElementById('remember').checked) localStorage.setItem('gh_token', token);
+  else localStorage.removeItem('gh_token');
+
+  log.style.color = '#aee6ff';
+  log.textContent = 'Читаю текущую версию...';
+
+  try {
+    let sha = null;
+    const get = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`, {
+      headers: { Authorization: 'token ' + token }
+    });
+    if (get.ok) sha = (await get.json()).sha;
+    else if (get.status === 404) { /* файла ещё нет — создадим */ }
+    else throw new Error('Репозиторий не найден или токен неверный (код ' + get.status + ')');
+
+    log.textContent = 'Загружаю новую версию...';
+    const content = btoa(unescape(encodeURIComponent(await file.text())));
+    const put = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`, {
+      method: 'PUT',
+      headers: { Authorization: 'token ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        message: 'Обновление ' + new Date().toLocaleString('ru-RU'),
+        content: content,
+        sha: sha
+      })
+    });
+    if (!put.ok) throw new Error('Ошибка загрузки (код ' + put.status + '). Проверь токен.');
+    log.style.color = '#9f9';
+    log.textContent = '✓ Готово! Сайт обновится через ~1 минуту: ' + owner + '.github.io/' + repo;
+  } catch (err) {
+    log.style.color = '#ff6b6b';
+    log.textContent = 'Ошибка: ' + err.message;
+  }
 }
 
 // ---------- Утилиты ----------
