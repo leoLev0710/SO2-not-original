@@ -16,98 +16,51 @@
     padding: 20px;
   }
   h1 { color: #7fd7ff; margin: 15px 0; }
-  .wrap {
-    width: 100%;
-    max-width: 1100px;
-    display: flex;
-    margin-top: 10px;
-  }
+  .wrap { width: 100%; max-width: 1100px; display: flex; margin-top: 10px; }
   .col { flex: 1; padding: 25px; }
-  .col.left { border-right: 2px solid #7fd7ff; } /* линия по центру */
+  .col.left { border-right: 2px solid #7fd7ff; }
   h2 { color: #aee6ff; margin-bottom: 15px; }
   button {
-    background: #7fd7ff;
-    color: #1a1a2e;
-    border: none;
-    border-radius: 8px;
-    padding: 12px 24px;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
+    background: #7fd7ff; color: #1a1a2e; border: none; border-radius: 8px;
+    padding: 12px 24px; font-size: 16px; font-weight: bold; cursor: pointer;
     margin: 8px 8px 0 0;
   }
   button:hover { background: #aee6ff; }
   .del { background: #ff6b6b; padding: 7px 12px; font-size: 13px; }
   .del:hover { background: #ff9b9b; }
   #adminBtn {
-    position: fixed;
-    top: 15px;
-    right: 15px;
-    background: #2e2e4a;
-    color: #aee6ff;
-    font-size: 13px;
-    padding: 9px 14px;
+    position: fixed; top: 15px; right: 15px;
+    background: #2e2e4a; color: #aee6ff; font-size: 13px; padding: 9px 14px;
   }
   .overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,.7);
-    z-index: 10;
-    justify-content: center;
-    align-items: center;
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,.7);
+    z-index: 10; justify-content: center; align-items: center;
   }
   .window {
-    background: #16213e;
-    border: 2px solid #7fd7ff;
-    border-radius: 12px;
-    padding: 25px;
-    width: 90%;
-    max-width: 720px;
-    max-height: 85vh;
-    overflow-y: auto;
+    background: #16213e; border: 2px solid #7fd7ff; border-radius: 12px;
+    padding: 25px; width: 90%; max-width: 720px; max-height: 85vh; overflow-y: auto;
   }
-  .window h2 { margin-bottom: 15px; }
   .item {
-    background: #1f2b4d;
-    border-radius: 8px;
-    padding: 10px 14px;
-    margin-bottom: 8px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    font-size: 14px;
+    background: #1f2b4d; border-radius: 8px; padding: 10px 14px; margin-bottom: 8px;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px;
   }
   .item span.name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .st { color: #9f9; font-size: 13px; white-space: nowrap; }
   .drop {
-    border: 2px dashed #7fd7ff;
-    border-radius: 10px;
-    padding: 22px;
-    text-align: center;
-    color: #aee6ff;
-    cursor: pointer;
+    border: 2px dashed #7fd7ff; border-radius: 10px; padding: 22px;
+    text-align: center; color: #aee6ff; cursor: pointer;
   }
   .drop.hover { background: #1f2b4d; }
   .twoZones { display: flex; gap: 15px; }
   .twoZones > div { flex: 1; }
   .status { min-height: 20px; font-size: 14px; margin-top: 10px; }
   #pwStatus { color: #ff6b6b; }
-  #log { color: #9f9; }
   .hint { font-size: 13px; color: #8899bb; margin-top: 5px; }
   label { display: block; color: #aee6ff; margin: 12px 0 5px; font-size: 14px; }
   input {
-    width: 100%;
-    background: #1f2b4d;
-    border: 2px solid #7fd7ff;
-    color: #eee;
-    border-radius: 8px;
-    padding: 11px;
-    font-size: 14px;
-    outline: none;
+    width: 100%; background: #1f2b4d; border: 2px solid #7fd7ff; color: #eee;
+    border-radius: 8px; padding: 11px; font-size: 14px; outline: none;
   }
-  .admSection { border-top: 1px solid #2e3a5c; margin-top: 20px; padding-top: 15px; }
 </style>
 </head>
 <body>
@@ -116,11 +69,11 @@
   <div class="wrap">
     <div class="col left">
       <h2>🎵 Музыка</h2>
-      <button onclick="openMusic()">⬇ Скачать музыку</button>
+      <button onclick="openModal('musicModal', 'music')">⬇ Скачать музыку</button>
     </div>
     <div class="col right">
       <h2>📦 Версии</h2>
-      <button onclick="openVersions()">⬇ Скачать игру</button>
+      <button onclick="openModal('verModal', 'versions')">⬇ Скачать игру</button>
     </div>
   </div>
 
@@ -131,7 +84,7 @@
     <div class="window">
       <h2>Список треков</h2>
       <div id="musicList"></div>
-      <button onclick="downloadAll('tracks')">⬇ Скачать всё</button>
+      <button onclick="downloadAll('music')">⬇ Скачать всё</button>
       <button onclick="closeModal('musicModal')">Закрыть</button>
       <div class="status" id="musicLog"></div>
     </div>
@@ -153,7 +106,7 @@
     <div class="window">
       <h2>Выберите файл с паролем</h2>
       <p class="hint">Загрузите TXT, внутри которого написано <b>SO2</b>.<br>
-      Режим администратора одноразовый: после перезагрузки страницы файл нужен заново.</p>
+      Режим администратора одноразовый: после перезагрузки файл нужен заново.</p>
       <div class="drop" id="keyDrop">Нажмите здесь или перетащите TXT-файл</div>
       <input type="file" id="keyPicker" accept=".txt,text/plain" hidden>
       <div class="status" id="pwStatus"></div>
@@ -165,62 +118,58 @@
   <div class="overlay" id="adminPanel">
     <div class="window">
       <h2>⚙ Режим администратора</h2>
+      <label>Токен GitHub (нужен, чтобы заливать файлы в репозиторий)</label>
+      <input id="token" type="password" placeholder="ghp_...">
+      <label class="hint"><input type="checkbox" id="remember"> запомнить токен в этом браузере</label>
       <div class="twoZones">
         <div>
-          <label>🎵 Добавить музыку</label>
+          <label>🎵 Добавить музыку (папка music)</label>
           <div class="drop" id="musicDrop">Перетащи треки сюда<br>или нажми, чтобы выбрать</div>
           <input type="file" id="musicPicker" accept="audio/*" multiple hidden>
-          <div id="admMusicList"></div>
         </div>
         <div>
-          <label>📦 Добавить новые версии</label>
+          <label>📦 Добавить новые версии (папка versions)</label>
           <div class="drop" id="verDrop">Перетащи файлы версий сюда<br>или нажми, чтобы выбрать</div>
           <input type="file" id="verPicker" multiple hidden>
-          <div id="admVerList"></div>
         </div>
       </div>
-      <div class="status" id="saveStatus"></div>
+      <div class="status" id="log"></div>
       <button onclick="saveAll()">💾 Сохранить</button>
       <button class="del" onclick="location.reload()">Выйти</button>
-
-      <!-- Обновление сайта на GitHub (как было в твоём коде) -->
-      <div class="admSection">
-        <h2>🚀 Обновление сайта на GitHub</h2>
-        <label>Имя аккаунта GitHub</label>
-        <input id="owner" placeholder="например, ivan">
-        <label>Имя репозитория</label>
-        <input id="repo" placeholder="например, my-site">
-        <label>Токен GitHub (вводится каждый раз)</label>
-        <input id="token" type="password" placeholder="ghp_...">
-        <label class="hint"><input type="checkbox" id="remember"> запомнить токен в этом браузере</label>
-        <div class="drop" id="ghDrop">Перетащи сюда новый HTML-файл сайта<br>или нажми, чтобы выбрать</div>
-        <input type="file" id="ghPicker" accept=".html,.htm,.txt" hidden>
-        <div class="status" id="log"></div>
-      </div>
+      <p class="hint">После сохранения файлы попадают в репозиторий и через минуту видны всем.</p>
     </div>
   </div>
 
 <script>
+// ===== НАСТРОЙКИ РЕПОЗИТОРИЯ — поменяй, если имя другое =====
+const CONFIG = {
+  owner: 'leoLev0710',          // твой ник на GitHub
+  repo: 'SO2-not-original',     // имя репозитория
+  branch: 'main',               // ветка
+  musicPath: 'music',           // папка с музыкой
+  versionsPath: 'versions'      // папка с версиями
+};
+
 // ===== ПАРОЛЬ: в TXT-файле должно быть написано SO2 =====
 const KEY_TEXT = 'SO2';
 
-let db;
-let isAdmin = false; // живёт только в памяти — после перезагрузки сбрасывается
-let pendingMusic = [];   // выбранные треки, ждут «Сохранить»
-let pendingVersions = [];// выбранные версии, ждут «Сохранить»
-let dragIdx = null;
+const API = 'https://api.github.com';
+const RAW = 'https://raw.githubusercontent.com/' + CONFIG.owner + '/' + CONFIG.repo + '/' + CONFIG.branch;
 
-const req = indexedDB.open('so2DB', 1);
-req.onupgradeneeded = e => {
-  const d = e.target.result;
-  d.createObjectStore('tracks', { keyPath: 'id', autoIncrement: true });
-  d.createObjectStore('versions', { keyPath: 'id', autoIncrement: true });
-};
-req.onsuccess = e => { db = e.target.result; };
+let adminFiles = { music: [], versions: [] }; // выбранные файлы, ждут «Сохранить»
+let repoLists = { music: [], versions: [] };  // то, что уже лежит в репозитории
 
-function getAll(store, cb) {
-  const tx = db.transaction(store).objectStore(store).getAll();
-  tx.onsuccess = () => cb(tx.result);
+// ---------- Читаем списки файлов из репозитория ----------
+async function loadRepo(path) {
+  const res = await fetch(`${API}/repos/${CONFIG.owner}/${CONFIG.repo}/contents/${path}`);
+  if (!res.ok) return []; // папки ещё нет — значит, пусто
+  const files = await res.json();
+  return files.filter(f => f.type === 'file');
+}
+
+async function refreshAll() {
+  repoLists.music = await loadRepo(CONFIG.musicPath);
+  repoLists.versions = await loadRepo(CONFIG.versionsPath);
 }
 
 function fmt(s) {
@@ -230,91 +179,72 @@ function fmt(s) {
 }
 
 // ---------- Скачивание ----------
-function saveOne(f, statusId) {
-  return new Promise(resolve => {
-    const el = document.getElementById(statusId);
-    if (el) el.textContent = 'скачивается...';
+async function saveOne(file, statusId) {
+  const el = statusId ? document.getElementById(statusId) : null;
+  if (el) el.textContent = 'скачивается...';
+  try {
+    const res = await fetch(RAW + '/' + file.path);   // качаем сам файл
+    const blob = await res.blob();
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(f.data);
-    a.download = f.name;
+    a.href = URL.createObjectURL(blob);
+    a.download = file.name;
     document.body.appendChild(a);
     a.click();
     a.remove();
-    setTimeout(() => {
-      if (el) el.textContent = '✓ скачано';
-      resolve();
-    }, 800); // пауза, чтобы браузер успел начать скачивание
-  });
+    if (el) el.textContent = '✓ скачано';
+  } catch (e) {
+    if (el) el.textContent = 'ошибка';
+  }
+  await new Promise(r => setTimeout(r, 800)); // пауза между файлами
 }
 
-async function downloadAll(storeName) {
-  const log = storeName === 'tracks' ? document.getElementById('musicLog') : document.getElementById('verLog');
-  const box = storeName === 'tracks' ? document.getElementById('musicList') : document.getElementById('verList');
-  getAll(storeName, files => {
-    if (!files.length) {
-      log.style.color = '#ff6b6b';
-      log.textContent = 'Сначала загрузи файлы в режиме администратора.';
-      return;
-    }
-    log.style.color = '#aee6ff';
-    log.textContent = 'Скачиваю все файлы по очереди...';
-    (async () => {
-      for (let i = 0; i < files.length; i++) {
-        await saveOne(files[i], storeName + 'St' + i);
-      }
-      log.style.color = '#9f9';
-      log.textContent = '✓ Готово! Все файлы скачаны.';
-    })();
-  });
-}
-
-// ---------- Окна ----------
-function renderMusic() {
-  const box = document.getElementById('musicList');
+function renderList(kind, boxId, logId) {
+  const box = document.getElementById(boxId);
   box.innerHTML = '';
-  getAll('tracks', files => {
-    if (!files.length) { box.innerHTML = '<p class="hint">Пока нет ни одного трека.</p>'; return; }
-    files.forEach((f, i) => {
-      const d = document.createElement('div');
-      d.className = 'item';
-      d.innerHTML = '<span class="name">🎵 ' + f.name + ' — ' + fmt(f.size) + '</span>';
-      const st = document.createElement('span');
-      st.className = 'st';
-      st.id = 'tracksSt' + i;
-      d.appendChild(st);
-      const b = document.createElement('button');
-      b.textContent = '⬇ Скачать';
-      b.onclick = () => saveOne(f, 'tracksSt' + i);
-      d.appendChild(b);
-      box.appendChild(d);
-    });
+  const files = repoLists[kind];
+  if (!files.length) {
+    box.innerHTML = '<p class="hint">В папке пока пусто.</p>';
+    return;
+  }
+  files.forEach((f, i) => {
+    const d = document.createElement('div');
+    d.className = 'item';
+    d.innerHTML = '<span class="name">' + (kind === 'music' ? '🎵 ' : '📦 ') +
+      f.name + ' — ' + fmt(f.size) + '</span>';
+    const st = document.createElement('span');
+    st.className = 'st';
+    st.id = kind + 'St' + i;
+    d.appendChild(st);
+    const b = document.createElement('button');
+    b.textContent = '⬇';
+    b.onclick = () => saveOne(f, kind + 'St' + i);
+    d.appendChild(b);
+    box.appendChild(d);
   });
 }
 
-function renderVersions() {
-  const box = document.getElementById('verList');
-  box.innerHTML = '';
-  getAll('versions', files => {
-    if (!files.length) { box.innerHTML = '<p class="hint">Пока нет ни одной версии.</p>'; return; }
-    files.forEach((f, i) => {
-      const d = document.createElement('div');
-      d.className = 'item';
-      d.innerHTML = '<span class="name">📦 ' + f.name + ' — ' + fmt(f.size) + '</span>';
-      const st = document.createElement('span');
-      st.className = 'st';
-      st.id = 'versionsSt' + i;
-      d.appendChild(st);
-      const b = document.createElement('button');
-      b.textContent = '⬇ Скачать';
-      b.onclick = () => saveOne(f, 'versionsSt' + i);
-      d.appendChild(b);
-      box.appendChild(d);
-    });
-  });
+async function openModal(id, kind) {
+  await refreshAll();
+  renderList(kind, kind === 'music' ? 'musicList' : 'verList');
+  show(id);
 }
 
-function openMusic() { renderMusic(); show('musicModal'); }
-function openVersions() { renderVersions(); show('verModal'); }
+async function downloadAll(kind) {
+  const log = document.getElementById(kind === 'music' ? 'musicLog' : 'verLog');
+  const files = repoLists[kind];
+  if (!files.length) {
+    log.style.color = '#ff6b6b';
+    log.textContent = 'В папке пока пусто.';
+    return;
+  }
+  log.style.color = '#aee6ff';
+  log.textContent = 'Скачиваю все файлы по очереди...';
+  for (let i = 0; i < files.length; i++) {
+    await saveOne(files[i], kind + 'St' + i);
+  }
+  log.style.color = '#9f9';
+  log.textContent = '✓ Готово! Все файлы скачаны.';
+}
 
 // ---------- Вход администратора ----------
 function askKeyFile() {
@@ -335,10 +265,10 @@ function checkKey(files) {
   const r = new FileReader();
   r.onload = () => {
     if (String(r.result).includes(KEY_TEXT)) {
-      isAdmin = true; // одноразовый вход: живёт только до перезагрузки
       closeModal('pwModal');
+      document.getElementById('token').value = localStorage.getItem('gh_token') || '';
+      if (localStorage.getItem('gh_token')) document.getElementById('remember').checked = true;
       show('adminPanel');
-      renderAdminLists();
     } else {
       document.getElementById('pwStatus').textContent = 'Ошибка: в файле нет правильного пароля.';
     }
@@ -346,160 +276,93 @@ function checkKey(files) {
   r.readAsText(file);
 }
 
-// ---------- Админ: две зоны добавления ----------
-function setupDrop(dropId, pickerId, onFiles) {
+// ---------- Выбор файлов ----------
+function setupDrop(dropId, pickerId, kind) {
   const d = document.getElementById(dropId);
   d.onclick = () => document.getElementById(pickerId).click();
-  document.getElementById(pickerId).onchange = e => { onFiles(e.target.files); document.getElementById(pickerId).value = ''; };
+  document.getElementById(pickerId).onchange = e => {
+    adminFiles[kind].push(...e.target.files);
+    document.getElementById(pickerId).value = '';
+    log('Файлы выбраны — нажми «Сохранить».');
+  };
   d.ondragover = e => { e.preventDefault(); d.classList.add('hover'); };
   d.ondragleave = () => d.classList.remove('hover');
-  d.ondrop = e => { e.preventDefault(); d.classList.remove('hover'); onFiles(e.dataTransfer.files); };
-}
-
-setupDrop('musicDrop', 'musicPicker', files => {
-  [...files].forEach(f => pendingMusic.push({ name: f.name, size: f.size, data: f }));
-  document.getElementById('saveStatus').textContent = 'Файлы выбраны — нажми «Сохранить».';
-  renderAdminLists();
-});
-
-setupDrop('verDrop', 'verPicker', files => {
-  [...files].forEach(f => pendingVersions.push({ name: f.name, size: f.size, data: f }));
-  document.getElementById('saveStatus').textContent = 'Файлы выбраны — нажми «Сохранить».';
-  renderAdminLists();
-});
-
-function renderAdminLists() {
-  // существующие треки
-  const mBox = document.getElementById('admMusicList');
-  mBox.innerHTML = '';
-  getAll('tracks', files => files.forEach(f => {
-    const d = document.createElement('div');
-    d.className = 'item';
-    d.innerHTML = '<span class="name">🎵 ' + f.name + '</span>';
-    const del = document.createElement('button');
-    del.className = 'del';
-    del.textContent = '🗑';
-    del.onclick = () => {
-      const t = db.transaction('tracks', 'readwrite');
-      t.objectStore('tracks').delete(f.id);
-      t.oncomplete = renderAdminLists;
-    };
-    d.appendChild(del);
-    mBox.appendChild(d);
-  }));
-  pendingMusic.forEach((f, i) => {
-    const d = document.createElement('div');
-    d.className = 'item';
-    d.innerHTML = '<span class="name">🎵 ' + f.name + ' <b style="color:#9f9">(новый)</b></span>';
-    const del = document.createElement('button');
-    del.className = 'del';
-    del.textContent = '🗑';
-    del.onclick = () => { pendingMusic.splice(i, 1); renderAdminLists(); };
-    d.appendChild(del);
-    mBox.appendChild(d);
-  });
-
-  // существующие версии
-  const vBox = document.getElementById('admVerList');
-  vBox.innerHTML = '';
-  getAll('versions', files => files.forEach(f => {
-    const d = document.createElement('div');
-    d.className = 'item';
-    d.innerHTML = '<span class="name">📦 ' + f.name + '</span>';
-    const del = document.createElement('button');
-    del.className = 'del';
-    del.textContent = '🗑';
-    del.onclick = () => {
-      const t = db.transaction('versions', 'readwrite');
-      t.objectStore('versions').delete(f.id);
-      t.oncomplete = renderAdminLists;
-    };
-    d.appendChild(del);
-    vBox.appendChild(d);
-  }));
-  pendingVersions.forEach((f, i) => {
-    const d = document.createElement('div');
-    d.className = 'item';
-    d.innerHTML = '<span class="name">📦 ' + f.name + ' <b style="color:#9f9">(новый)</b></span>';
-    const del = document.createElement('button');
-    del.className = 'del';
-    del.textContent = '🗑';
-    del.onclick = () => { pendingVersions.splice(i, 1); renderAdminLists(); };
-    d.appendChild(del);
-    vBox.appendChild(d);
-  });
-}
-
-function saveAll() {
-  const t = db.transaction(['tracks', 'versions'], 'readwrite');
-  const mStore = t.objectStore('tracks');
-  const vStore = t.objectStore('versions');
-  pendingMusic.forEach(f => mStore.add(f));
-  pendingVersions.forEach(f => vStore.add(f));
-  t.oncomplete = () => {
-    pendingMusic = [];
-    pendingVersions = [];
-    document.getElementById('saveStatus').textContent = '✓ Сохранено! Файлы появились на сайте.';
-    renderAdminLists();
+  d.ondrop = e => {
+    e.preventDefault(); d.classList.remove('hover');
+    adminFiles[kind].push(...e.dataTransfer.files);
+    log('Файлы выбраны — нажми «Сохранить».');
   };
 }
+setupDrop('musicDrop', 'musicPicker', 'music');
+setupDrop('verDrop', 'verPicker', 'versions');
 
-// ---------- Обновление сайта на GitHub (как было в твоём коде) ----------
-const ghDrop = document.getElementById('ghDrop');
-ghDrop.onclick = () => document.getElementById('ghPicker').click();
-document.getElementById('ghPicker').onchange = e => { if (e.target.files[0]) updateSite(e.target.files[0]); };
-ghDrop.ondragover = e => { e.preventDefault(); ghDrop.classList.add('hover'); };
-ghDrop.ondragleave = () => ghDrop.classList.remove('hover');
-ghDrop.ondrop = e => { e.preventDefault(); ghDrop.classList.remove('hover'); if (e.dataTransfer.files[0]) updateSite(e.dataTransfer.files[0]); };
+function log(text, color) {
+  const el = document.getElementById('log');
+  el.style.color = color || '#aee6ff';
+  el.textContent = text;
+}
 
-async function updateSite(file) {
-  const log = document.getElementById('log');
-  const owner = document.getElementById('owner').value.trim();
-  const repo  = document.getElementById('repo').value.trim();
+// ---------- Загрузка файлов в репозиторий ----------
+function bufToB64(buf) {
+  const bytes = new Uint8Array(buf);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(bin);
+}
+
+async function uploadOne(file, path, token) {
+  // если файл уже есть, нужен его sha, чтобы перезаписать
+  let sha = null;
+  const get = await fetch(`${API}/repos/${CONFIG.owner}/${CONFIG.repo}/contents/${path}`, {
+    headers: { Authorization: 'token ' + token }
+  });
+  if (get.ok) sha = (await get.json()).sha;
+  const buf = await file.arrayBuffer();
+  const res = await fetch(`${API}/repos/${CONFIG.owner}/${CONFIG.repo}/contents/${path}`, {
+    method: 'PUT',
+    headers: { Authorization: 'token ' + token, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      message: 'Добавление ' + file.name,
+      content: bufToB64(buf),
+      sha: sha
+    })
+  });
+  if (!res.ok) throw new Error('файл ' + file.name + ' не загрузился (код ' + res.status + ')');
+}
+
+async function saveAll() {
   const token = document.getElementById('token').value.trim();
-  const path  = 'index.html';
-
-  if (!owner || !repo || !token) { log.style.color = '#ff6b6b'; log.textContent = 'Заполни аккаунт, репозиторий и токен.'; return; }
-  localStorage.setItem('gh_owner', owner);
-  localStorage.setItem('gh_repo', repo);
+  if (!token) { log('Введи токен GitHub — без него файл нельзя залить в репозиторий.', '#ff6b6b'); return; }
   if (document.getElementById('remember').checked) localStorage.setItem('gh_token', token);
   else localStorage.removeItem('gh_token');
 
-  log.style.color = '#aee6ff';
-  log.textContent = 'Читаю текущую версию...';
+  const music = adminFiles.music;
+  const versions = adminFiles.versions;
+  if (!music.length && !versions.length) { log('Сначала выбери файлы.', '#ff6b6b'); return; }
 
   try {
-    let sha = null;
-    const get = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`, {
-      headers: { Authorization: 'token ' + token }
-    });
-    if (get.ok) sha = (await get.json()).sha;
-    else if (get.status === 404) { /* файла ещё нет — создадим */ }
-    else throw new Error('Репозиторий не найден или токен неверный (код ' + get.status + ')');
-
-    log.textContent = 'Загружаю новую версию...';
-    const content = btoa(unescape(encodeURIComponent(await file.text())));
-    const put = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`, {
-      method: 'PUT',
-      headers: { Authorization: 'token ' + token, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        message: 'Обновление ' + new Date().toLocaleString('ru-RU'),
-        content: content,
-        sha: sha
-      })
-    });
-    if (!put.ok) throw new Error('Ошибка загрузки (код ' + put.status + '). Проверь токен.');
-    log.style.color = '#9f9';
-    log.textContent = '✓ Готово! Сайт обновится через ~1 минуту: ' + owner + '.github.io/' + repo;
+    for (let i = 0; i < music.length; i++) {
+      log('Загружаю музыку ' + (i + 1) + ' из ' + music.length + '...');
+      await uploadOne(music[i], CONFIG.musicPath + '/' + music[i].name, token);
+    }
+    for (let i = 0; i < versions.length; i++) {
+      log('Загружаю версии ' + (i + 1) + ' из ' + versions.length + '...');
+      await uploadOne(versions[i], CONFIG.versionsPath + '/' + versions[i].name, token);
+    }
+    adminFiles = { music: [], versions: [] };
+    log('✓ Готово! Через минуту файлы увидят все. Нажми «Скачать музыку» или «Скачать игру».', '#9f9');
   } catch (err) {
-    log.style.color = '#ff6b6b';
-    log.textContent = 'Ошибка: ' + err.message;
+    log('Ошибка: ' + err.message, '#ff6b6b');
   }
 }
 
 // ---------- Утилиты ----------
 function show(id) { document.getElementById(id).style.display = 'flex'; }
 function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+refreshAll(); // подгружаем списки сразу при открытии сайта
 </script>
 </body>
 </html>
